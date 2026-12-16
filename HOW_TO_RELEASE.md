@@ -85,8 +85,8 @@ You only need to do this once:
   and a GPG key to sign tags.
 * `osc` configured for both OBS and IBS.
 * The [gh](https://cli.github.com/) command line tool.
-* An account at [src.suse.de](https://src.suse.de) with your SSH key, and a fork
-  of each of these repositories:
+* An account at [src.suse.de](https://src.suse.de) with your SSH key (key &gt 2048 bits),
+  and a fork of each of these repositories:
   * [pool/agama](https://src.suse.de/pool/agama)
   * [pool/agama-web-ui](https://src.suse.de/pool/agama-web-ui)
   * [pool/rubygem-agama-yast](https://src.suse.de/pool/rubygem-agama-yast)
@@ -112,7 +112,9 @@ git pull
 git checkout -b release-25
 ~~~
 
-Update the changelog of each one of the 5 packages.
+Update the changelog of each one of the 5 packages. Be careful, some packages generates
+sub-packages with own changes file. For example in `rubygem-agama-yast` you have at least
+`agama-autoyast-schema.changes` and `rubygem-agama-yast.changes` for updating.
 
 Bump the version at *service/Gemfile.lock* and *live/src/agama-installer.kiwi*.
 
@@ -126,6 +128,8 @@ gh search prs --repo agama-project/agama --merged-at "FROM_DATE..TO_DATE" --base
   --json number \
   --template '{{range .}}* #{{.number}}{{"\n"}}{{end}}'
 ~~~
+
+FROM_DATE and TO_DATE are expected in YYYY-MM-DD format.
 
 See [this example](https://github.com/agama-project/agama/pull/4118) if you have
 any doubt. Wait until the CI is done and the pull request is merged.
@@ -211,6 +215,11 @@ git add .
 git commit -m "Update from OBS Devel:YaST:Agama:Release"
 git push -u origin slfo-main-update
 ~~~
+
+Note that in case of `rubygem-agama-yast` the above process needs an intermediate
+step. You need to remove old gem (e.g. `agama-yast-25.devel3.ca3b0768b.gem`) which
+contains previous version in its name, so it is not replaced when copying updated
+sources.
 
 Now create a PR against `pool/agama` branch `slfo-main`. See [this
 example](https://src.suse.de/pool/agama/pulls/52) if you have any doubt.
